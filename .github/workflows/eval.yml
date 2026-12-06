@@ -41,7 +41,7 @@ jobs:
         env:
           ID: ${{ matrix.id }}
         run: |
-          mkdir -p out
+          mkdir -p out && touch out/r.json
           for f in predictions/*.jsonl; do
             name=$(basename "$f" .jsonl)
             python - "$f" "$ID" > one.jsonl <<'PY'
@@ -60,7 +60,7 @@ jobs:
             python -m swebench.harness.run_evaluation \
               --dataset_name princeton-nlp/SWE-bench_Verified \
               --predictions_path one.jsonl --instance_ids "$ID" \
-              --max_workers 1 --run_id "$name" --namespace swebench --timeout 1800 || true
+              --max_workers 1 --run_id "$name" --timeout 1800 || true
             rep=$(find logs/run_evaluation/"$name" -name report.json | head -1)
             if [ -n "$rep" ]; then
               status=$(jq -r --arg id "$ID" 'if .[$id].resolved then "resolved" elif .[$id].patch_successfully_applied then "tests_failed" else "patch_failed" end' "$rep")
