@@ -13,7 +13,11 @@ for f in reports.rglob("*.json"):
 models = sorted({m for v in out.values() for m in v})
 Path("results").mkdir(exist_ok=True)
 Path("results/results.json").write_text(json.dumps(out, indent=1, sort_keys=True))
-lines = ["| task | level | " + " | ".join(m.split("/")[1].split(":")[0] for m in models) + " |",
+def label(m: str) -> str:
+    return m.split("/")[1].split(":")[0] + (" raw" if m.endswith("[raw]") else "")
+
+
+lines = ["| task | level | " + " | ".join(label(m) for m in models) + " |",
          "|---|---:|" + "---|" * len(models)]
 for iid in sorted(out, key=lambda i: (levels.get(i, "9"), i)):
     lines.append(f"| {iid} | {levels.get(iid, '?')} | " + " | ".join(out[iid].get(m, "-") for m in models) + " |")

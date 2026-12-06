@@ -46,8 +46,10 @@ jobs:
           NS=""
           if python -m swebench.harness.run_evaluation --help | grep -q -- '--namespace'; then NS="--namespace swebench"; fi
           echo "namespace flag: $NS"
-          for f in predictions/*.jsonl; do
+          for f in predictions/*.jsonl predictions_raw/*.jsonl; do
             name=$(basename "$f" .jsonl)
+            tag=""
+            case "$f" in predictions_raw/*) name="${name}_raw"; tag=" [raw]";; esac
             echo "=== $name"
             python - "$f" "$ID" > one.jsonl <<'PY'
           import json, sys
@@ -57,7 +59,7 @@ jobs:
                   print(json.dumps(r))
           PY
             if [ ! -s one.jsonl ]; then echo "no prediction from $name"; continue; fi
-            model=$(jq -r .model_name_or_path one.jsonl)
+            model="$(jq -r .model_name_or_path one.jsonl)$tag"
             if [ "$(jq -r '.model_patch | length' one.jsonl)" -lt 10 ]; then
               echo "{\"instance_id\":\"$ID\",\"model\":\"$model\",\"status\":\"empty_patch\"}" >> out/r.json
               continue
@@ -75,8 +77,8 @@ jobs:
               if [ -n "$log" ] && grep -q -i "patch apply failed\|Patch Apply Failed" "$log"; then status=patch_failed; else status=error; fi
             fi
             echo "{\"instance_id\":\"$ID\",\"model\":\"$model\",\"status\":\"$status\"}" >> out/r.json
-            docker system prune -af > /dev/null 2>&1 || true
           done
+          docker system prune -af > /dev/null 2>&1 || true
           cat out/r.json
       - uses: actions/upload-artifact@v4
         with:

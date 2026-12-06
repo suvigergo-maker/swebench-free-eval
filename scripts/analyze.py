@@ -19,7 +19,11 @@ def short(m: str) -> str:
     return next(k for k in ORDER if k in m)
 
 
+RAW = "--raw" in sys.argv
+sys.argv = [a for a in sys.argv if a != "--raw"]
 res = json.load(open(sys.argv[1]))
+# keep one variant: repaired diffs (default) or the models' raw diffs
+res = {t: {m: s for m, s in v.items() if m.endswith("[raw]") == RAW} for t, v in res.items()}
 level = dict(l.split() for l in open(sys.argv[2]) if l.strip())
 # only tasks every model was scored on
 tasks = [t for t, v in res.items() if {short(m) for m in v} == set(ORDER)]
