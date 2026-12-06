@@ -1,0 +1,105 @@
+name: swebench-eval
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [predictions/**, .github/workflows/eval.yml]
+
+concurrency:
+  group: eval
+  cancel-in-progress: true
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ids
+        run: echo "ids=$(awk '{print $1}' instances.txt | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  eval:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        id: ${{ fromJson(needs.list.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - name: Install harness
+        run: pip install -q swebench
+      - name: Evaluate every model's patch for this task
+        env:
+          ID: ${{ matrix.id }}
+        run: |
+          mkdir -p out
+          for f in predictions/*.jsonl; do
+            name=$(basename "$f" .jsonl)
+            python - "$f" "$ID" > one.jsonl <<'PY'
+          import json, sys
+          for line in open(sys.argv[1]):
+              r = json.loads(line)
+              if r["instance_id"] == sys.argv[2]:
+                  print(json.dumps(r))
+          PY
+            if [ ! -s one.jsonl ]; then echo "no prediction from $name"; continue; fi
+            model=$(jq -r .model_name_or_path one.jsonl)
+            if [ "$(jq -r '.model_patch | length' one.jsonl)" -lt 10 ]; then
+              echo "{\"instance_id\":\"$ID\",\"model\":\"$model\",\"status\":\"empty_patch\"}" >> out/r.json
+              continue
+            fi
+            python -m swebench.harness.run_evaluation \
+              --dataset_name princeton-nlp/SWE-bench_Verified \
+              --predictions_path one.jsonl --instance_ids "$ID" \
+              --max_workers 1 --run_id "$name" --namespace swebench --timeout 1800 || true
+            rep=$(find logs/run_evaluation/"$name" -name report.json | head -1)
+            if [ -n "$rep" ]; then
+              status=$(jq -r --arg id "$ID" 'if .[$id].resolved then "resolved" elif .[$id].patch_successfully_applied then "tests_failed" else "patch_failed" end' "$rep")
+            else
+              log=$(find logs/run_evaluation/"$name" -name run_instance.log | head -1)
+              if [ -n "$log" ] && grep -q -i "patch apply failed\|Patch Apply Failed" "$log"; then status=patch_failed; else status=error; fi
+            fi
+            echo "{\"instance_id\":\"$ID\",\"model\":\"$model\",\"status\":\"$status\"}" >> out/r.json
+            docker system prune -af > /dev/null 2>&1 || true
+          done
+          cat out/r.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r-${{ matrix.id }}
+          path: out/r.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ matrix.id }}
+          path: logs/
+          if-no-files-found: ignore
+
+  collect:
+    needs: eval
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r-*
+          path: reports
+      - run: python scripts/collect.py reports >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -m "Update results" || exit 0
+          git pull --rebase -q && git push
