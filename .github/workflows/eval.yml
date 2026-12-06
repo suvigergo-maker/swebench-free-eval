@@ -36,14 +36,19 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - name: Install harness
-        run: pip install -q swebench
+        run: pip install -q "swebench==4.1.0" && python -m swebench.harness.run_evaluation --help | grep -E -- '--namespace|--instance_image_tag' || true
       - name: Evaluate every model's patch for this task
         env:
           ID: ${{ matrix.id }}
         run: |
+          set +e
           mkdir -p out && touch out/r.json
+          NS=""
+          if python -m swebench.harness.run_evaluation --help | grep -q -- '--namespace'; then NS="--namespace swebench"; fi
+          echo "namespace flag: $NS"
           for f in predictions/*.jsonl; do
             name=$(basename "$f" .jsonl)
+            echo "=== $name"
             python - "$f" "$ID" > one.jsonl <<'PY'
           import json, sys
           for line in open(sys.argv[1]):
@@ -60,7 +65,8 @@ jobs:
             python -m swebench.harness.run_evaluation \
               --dataset_name princeton-nlp/SWE-bench_Verified \
               --predictions_path one.jsonl --instance_ids "$ID" \
-              --max_workers 1 --run_id "$name" --timeout 1800 || true
+              --max_workers 1 --run_id "$name" --timeout 1800 $NS
+            echo "harness exit $?"
             rep=$(find logs/run_evaluation/"$name" -name report.json | head -1)
             if [ -n "$rep" ]; then
               status=$(jq -r --arg id "$ID" 'if .[$id].resolved then "resolved" elif .[$id].patch_successfully_applied then "tests_failed" else "patch_failed" end' "$rep")
