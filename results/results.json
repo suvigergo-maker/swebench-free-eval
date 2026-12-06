@@ -1,0 +1,17 @@
+{
+ "django__django-14534": {
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "error",
+  "nvidia/nemotron-3-ultra-550b-a55b:free": "error",
+  "nvidia/nemotron-3.5-super-vl:free": "error"
+ },
+ "pydata__xarray-4356": {
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "error",
+  "nvidia/nemotron-3-ultra-550b-a55b:free": "error",
+  "nvidia/nemotron-3.5-super-vl:free": "error"
+ },
+ "pylint-dev__pylint-7277": {
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "error",
+  "nvidia/nemotron-3-ultra-550b-a55b:free": "error",
+  "nvidia/nemotron-3.5-super-vl:free": "error"
+ }
+}
