@@ -31,14 +31,6 @@
   "nvidia/nemotron-3.5-super-vl:free": "tests_failed",
   "nvidia/nemotron-3.5-super-vl:free [raw]": "tests_failed"
  },
- "django__django-15161": {
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "patch_failed",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free [raw]": "patch_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free": "tests_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free [raw]": "tests_failed",
-  "nvidia/nemotron-3.5-super-vl:free": "tests_failed",
-  "nvidia/nemotron-3.5-super-vl:free [raw]": "tests_failed"
- },
  "django__django-15280": {
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "patch_failed",
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free [raw]": "patch_failed",
@@ -74,7 +66,7 @@
  "pydata__xarray-4356": {
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "resolved",
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free [raw]": "patch_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free": "error",
+  "nvidia/nemotron-3-ultra-550b-a55b:free": "resolved",
   "nvidia/nemotron-3-ultra-550b-a55b:free [raw]": "patch_failed",
   "nvidia/nemotron-3.5-super-vl:free": "resolved",
   "nvidia/nemotron-3.5-super-vl:free [raw]": "patch_failed"
@@ -87,14 +79,6 @@
   "nvidia/nemotron-3.5-super-vl:free": "resolved",
   "nvidia/nemotron-3.5-super-vl:free [raw]": "patch_failed"
  },
- "scikit-learn__scikit-learn-26194": {
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "patch_failed",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free [raw]": "patch_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free": "tests_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free [raw]": "patch_failed",
-  "nvidia/nemotron-3.5-super-vl:free": "resolved",
-  "nvidia/nemotron-3.5-super-vl:free [raw]": "resolved"
- },
  "scikit-learn__scikit-learn-9288": {
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "tests_failed",
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free [raw]": "patch_failed",
@@ -103,14 +87,6 @@
   "nvidia/nemotron-3.5-super-vl:free": "tests_failed",
   "nvidia/nemotron-3.5-super-vl:free [raw]": "tests_failed"
  },
- "sphinx-doc__sphinx-8638": {
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "patch_failed",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free [raw]": "patch_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free": "tests_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free [raw]": "patch_failed",
-  "nvidia/nemotron-3.5-super-vl:free": "tests_failed",
-  "nvidia/nemotron-3.5-super-vl:free [raw]": "patch_failed"
- },
  "sphinx-doc__sphinx-9258": {
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "empty_patch",
   "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free [raw]": "empty_patch",
@@ -118,13 +94,5 @@
   "nvidia/nemotron-3-ultra-550b-a55b:free [raw]": "resolved",
   "nvidia/nemotron-3.5-super-vl:free": "tests_failed",
   "nvidia/nemotron-3.5-super-vl:free [raw]": "tests_failed"
- },
- "sympy__sympy-19783": {
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "patch_failed",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free [raw]": "patch_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free": "patch_failed",
-  "nvidia/nemotron-3-ultra-550b-a55b:free [raw]": "patch_failed",
-  "nvidia/nemotron-3.5-super-vl:free": "tests_failed",
-  "nvidia/nemotron-3.5-super-vl:free [raw]": "resolved"
  }
 }
